@@ -12,3 +12,22 @@ const reviewed=[
 ['2025-07-30',4,'Palo Alto Networks','CyberArk',25000,'Equity value','1598110/000110465925071959/tm2522061d1_ex99-1.htm','How would a decline in the buyer’s share price affect stock consideration?'],
 ['2025-12-02',0,'Marvell','Celestial AI',3250,'Upfront only','1835632/000119312525305289/d34367dex991.htm','Why tie additional consideration to future revenue instead of paying everything upfront?']
 ]
+
+// USD millions. Null keeps per-share-only records out of aggregate consideration.
+reviewed.push(
+['2026-09-21',7,'Priore investor group','Priority Technology',null,'$8.05 per share','1653558/000121390026101653/ea030604701ex99-1.htm','Which shares are already owned by the investor group, and how would you adjust the funding requirement?'],
+['2026-10-15',7,'GTCR-led consortium','CCC Intelligent Solutions',6100,'Enterprise value','1818201/000119312526422320/d140608dex991.htm','How would insurer retention and claims volume affect debt capacity?'],
+['2026-10-20',5,'Salesforce','Braze',5660,'Enterprise value','1108524/000119312526425881/d516983dex991.htm','Which overlapping customer engagement products could reduce expected revenue synergies?'],
+['2026-10-29',11,'DoorDash','Instacart',17000,'Equity value','1579091/000119312526437075/d171568dex991.htm','Could higher grocery order density improve delivery economics enough to justify the premium?'],
+['2026-11-02',9,'Marvell','Lumentum',115000,'Implied EV at unaffected prices','1633978/000119312526442758/d163169dex991.htm','Why can the announcement enterprise value differ so sharply from preliminary purchase accounting in a stock deal?'],
+['2026-11-19',7,'TPG + Corpay','BILL',6000,'Fully diluted equity','1786352/000119312526469396/d176726dex991.htm','What economics does a payments partner bring to a sponsor-led acquisition?'],
+['2026-11-23',5,'KnowledgeWorks Global','Research Solutions',null,'$3.25 per share','1386301/000110465926130872/tm2630413d1_ex99-1.htm','Which fully diluted share count would you use to estimate equity value from the offer price?']
+)
+// Link specific accessions, never all filings from the same company.
+const crosswalk={
+ '000121390026128438':'Priority Technology','000114036126045928':'CCC Intelligent Solutions',
+ '000114036126045933':'Braze','000114036126048031':'Instacart',
+ '000110465926133358':'Lumentum','000110465926138474':'Lumentum','000110465926140133':'Lumentum',
+ '000110465926133339':'Lumentum','000119312526502188':'BILL','000114036126048888':'Research Solutions',
+ '000114036124019383':'Ansys'
+}

@@ -4,7 +4,7 @@ Open site/index.html in a browser. The site is static and works offline except f
 
 ## Data boundaries
 
-The default view contains 12 selected 2024–25 announcements. The rows in site/records.js are reviewed entries, each backed by an SEC exhibit or filing. The date is the press announcement date, not an EDGAR acceptance timestamp. The snapshot is unsuitable for trading, forecasting, market share estimates or point-in-time backtests. Values mix bases. Use the export for the exact basis and USD millions. The second dataset is synthetic.
+The default view contains 19 selected 2024–26 announcements. The rows in site/records.js are reviewed entries, each backed by an SEC exhibit or filing. The date is the press announcement date, not an EDGAR acceptance timestamp. The snapshot is unsuitable for trading, forecasting, market share estimates or point-in-time backtests. Values mix bases. Use the export for the exact basis and USD millions. The second dataset is synthetic.
 
 The filing inbox on Transactions is a discovery queue independent of the historical sample and date controls. It contains two examples until the first refresh. The collector reads SEC quarterly master indexes, initially looking back 35 days. It rescans a five-day overlap on subsequent runs. S-1 and S-4 registrations, amendments and preliminary and definitive merger proxies include non-tech issuers. 8-K coverage is limited to the CIKs in WATCH. No filing is assumed to represent a completed IPO or acquisition. Distinct filings are retained by accession. The inbox is append-only, so resolve corrections manually.
 
@@ -16,6 +16,6 @@ For GitHub Actions, preserve the hidden .github directory at the repository root
 
 ## Reviewing candidates
 
-Open each filing and check whether it describes a new definitive agreement. Compare the parties, agreement date and terms against existing entries. Combine duplicate announcements and subsequent amendments under the same event. Do not add a closing as a second deal. Review the consideration basis, sector and evidence. The current map supports priced USD announcements only. Keep unknown values in the inbox and never enter zero as a placeholder. The reviewed timeline is currently limited to 2024–25. Expand the date limits and test the comparison windows before adding later announcements. Only curated entries should be added to records.js. Do not copy untrusted filing HTML into the static site.
+Open each filing and check whether it describes a new definitive agreement. Compare the parties, agreement date and terms against existing entries. Combine duplicate announcements and subsequent amendments under the same event. Do not add a closing as a second deal. Review the consideration basis, sector and evidence. Use null for unverified aggregate prices. Record any known per-share terms in the basis field. Add explicit accession links to crosswalk for supporting documents. The reviewed timeline runs through December 26, 2026. Expand the date limits and test the comparison windows before adding later announcements. Only curated entries should be added to records.js. Do not copy untrusted filing HTML into the static site.
 
 The JavaScript tests in test_ui.cjs use mocked DOM and WebGL interfaces. Run MULTI=1 node test_ui.cjs from the project root. These tests do not verify the GPU output or visual layout.

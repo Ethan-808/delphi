@@ -55,3 +55,8 @@ summary{cursor:pointer;color:var(--ice);font-weight:500}
 #docs{max-height:320px}#docs td:nth-child(2){white-space:normal;min-width:170px}
 #recent a{white-space:nowrap;text-decoration:none;font-size:12px}
 @media(max-width:500px){#demo{max-width:146px;font-size:11px}.brand{letter-spacing:.19em}}
+.jump{color:var(--ice);font-weight:550}.jump:hover{text-decoration:underline}
+.source{font-size:12px;padding:4px 0;color:#b0c6d2}
+#docs thead th{position:sticky;top:0;z-index:2}
+#inbox .summary{margin:10px 0 15px;padding:12px 0}
+#inbox summary{padding:3px 0}

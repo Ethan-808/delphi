@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),id=s=>document.getElementById(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 const DAY=86400000, start=Date.UTC(2019,0,1), end=(Date.UTC(2026,11,26)-start)/DAY
 const date=(d,full=true)=>new Date(start+d*DAY).toLocaleDateString('en-US',{month:'short',day:'numeric',year:full?'numeric':undefined,timeZone:'UTC'})
-const money=n=>n>=1000?'$'+(n/1000).toFixed(2).replace(/0$/,'')+'B':'$'+n+'M'
+const money=n=>n==null?"—":n>=1000?'$'+(n/1000).toFixed(2).replace(/0$/,'')+'B':'$'+n+'M'
 const sectors=[
 ['Silicon photonics','Semiconductors',-.18,.10,[1,2]],['Chip design','Semiconductors',-.62,-.49,[0,6]],['AI infrastructure','AI & compute',.20,.65,[0,3]],['Cloud','Infrastructure',.08,-.60,[2,4]],['Cybersecurity','Security',-.68,.43,[3,5]],['Enterprise software','Software',.63,.28,[4,7]],['Robotics','Industrial tech',-.06,-.19,[1,10]],['Fintech','Financial technology',.63,-.50,[4,5]],['Digital health','Healthcare tech',-.34,.76,[5]],['Communications','Telecom',-.86,-.04,[0]],['Power systems','Energy tech',.83,.72,[2]],['Marketplaces','Consumer internet',.38,-.12,[7]]]
 let seed=7264
@@ -26,7 +26,7 @@ const filing=path=>/^\d+\/\d{18}\/[a-zA-Z0-9_.-]+$/.test(path)?'<a target="_blan
 const actual=reviewed.map(([when,i,buyer,target,v,basis,path,question])=>({d:(Date.parse(when)-start)/DAY,i,n:buyer+' / '+target,v,basis,path,question})).sort((a,b)=>b.d-a.d)
 let real=true
 const firstDay=() => real?(Date.UTC(2024,0,1)-start)/DAY:0
-const lastDay=() => real?(Date.UTC(2025,11,31)-start)/DAY:end
+const lastDay=() => end
 deals.sort((a,b)=>b.d-a.d)
 let day=end,span=90,sel=0,value=false,rows=[],playing=0,frame=0
 const measure=list=>value?list.reduce((s,r)=>s+r.v,0):list.length
@@ -45,7 +45,7 @@ function update(){
 }
 function inspect(){
  let r=rows[sel];id('sector').value=sel;id('title').textContent=sectors[sel][0]
- id('stats').innerHTML='<div><strong>'+r.list.length+'</strong><small>Deals</small></div><div title="Previous period: '+(value?money(r.prev):r.prev+' deals')+'"><strong class="'+(r.delta<0?'negative':'positive')+'">'+pct(r.delta)+'</strong><small>'+(value?'Value':'Deals')+' vs prior</small></div><div><strong>'+money(r.total)+'</strong><small>Disclosed</small></div>'
+ id('stats').innerHTML='<div><strong>'+r.list.length+'</strong><small>Deals</small></div><div title="Previous period: '+(value?money(r.prev):r.prev+' deals')+'"><strong class="'+(r.delta<0?'negative':'positive')+'">'+pct(r.delta)+'</strong><small>'+(value?'Value':'Deals')+' vs prior</small></div><div><strong>'+money(r.list.some(t=>t.v!=null)?r.total:null)+'</strong><small>Disclosed</small></div>'
  id('all').textContent=real?'View sample transactions ↗':'View transactions ↗'
  id('recent').innerHTML=r.list.slice(0,3).map(t=>'<div class="row deal"><span>'+t.n+(real?' '+filing(t.path):'')+'</span><span>'+money(t.v)+'</span></div>').join('')||'<p class="muted">No records in this window</p>'
  id('charttitle').textContent=value?'Disclosed value ($M)':'Deal count'
@@ -393,15 +393,15 @@ function parseRoute(){
  id('demo').value=real?'sec':'demo'
  id('range').min=firstDay();id('range').max=lastDay()
  document.querySelectorAll('#years button').forEach(b=>{
- b.hidden=real&&![2024,2025].includes(+b.textContent)
- b.style.left=(real?(+b.textContent===2024?25:75):(Date.UTC(+b.textContent,6,1)-start)/DAY/end*100)+'%'
+ b.hidden=real&&![2024,2025,2026].includes(+b.textContent)
+ b.style.left=(real?(+b.textContent-2023.5)*100/3:(Date.UTC(+b.textContent,6,1)-start)/DAY/end*100)+'%'
  })
  const d=(Date.parse(p.get('asof')+'T00:00:00Z')-start)/DAY
  day=Number.isInteger(d)?clamp(d,firstDay(),lastDay()):lastDay()
  span=[30,90,365].includes(+p.get('window'))?+p.get('window'):real?365:90
  value=p.get('metric')==='value'
  const index=(k,f)=>p.has(k)&&sectors[Number(p.get(k))]?Number(p.get(k)):f
- sel=index('sector',real?4:0);filter=index('filter',-1);query=(p.get('q')||'').slice(0,100)
+ sel=index('sector',real?7:0);filter=index('filter',-1);query=(p.get('q')||'').slice(0,100)
  order=['recent','largest','oldest'].includes(p.get('sort'))?p.get('sort'):'recent'
  ranking=['current','change','fall'].includes(p.get('rank'))?p.get('rank'):'change'
  page=clamp(parseInt(p.get('page'))||1,1,10000)
@@ -458,22 +458,49 @@ function rankRows(){
  return '<tr><td><a href="'+url('atlas',r.i)+'">'+sectors[r.i][0]+' ↗</a><small>'+sectors[r.i][1]+'</small></td><td>'+format(r.now)+'</td><td>'+format(r.prev)+'</td><td class="'+(d<0?'negative':d>0?'positive':'')+'"><span class="meter"><i style="left:'+(d<0?50-width:50)+'%;width:'+width+'%"></i></span>'+pct(r.delta)+'</td><td class="'+(d<0?'negative':'positive')+'">'+trace(r)+'</td><td><a href="'+url('transactions',r.i,r.i)+'">'+r.list.length+' deals →</a></td></tr>'
  }).join('')+'</tbody></table>'
 }
+// The CIK identifies the issuer. It is not evidence of the target's industry.
+const coverage=[
+ [],[2488,1835632,1045810,1832487],[1769628],[51143,1645590,1720671,789019],
+ [1327567],[1108524,883241,1366561,1841804,1701732,1013462,1676238,1386301],
+ [],[1136893,1123360,1653558,1786352,1818201],[],[1633978,1043604,858877],
+ [1820721,22701,2065636],[1018724,1792789]
+]
+function classify(row){
+ const [date,form,name,path]=row,[cik,accession]=path.split('/')
+ const sector=coverage.findIndex(ids=>ids.includes(+cik))
+ const target=crosswalk[accession],deal=target&&actual.find(t=>t.n.endsWith(' / '+target))
+ const kind=form.startsWith('S-1')?'Registration':form.startsWith('S-4')?'Securities exchange':form==='PREM14A'?'Preliminary proxy':form==='DEFM14A'?'Definitive proxy':'Current report'
+ const stage=deal?'linked':form.endsWith('/A')?'amendment':form.startsWith('S-1')?'offering':form==='8-K'?'report':'review'
+ return {date,form,name,path,sector,kind,stage,deal,target}
+}
+const classified=inbox.records.map(classify)
+const stages={review:'Review for M&A',linked:'Linked to deal',report:'8-K review',offering:'Registration',amendment:'Amendment'}
+function evidence(t){
+ const docs=classified.filter(f=>f.deal===t)
+ return '<p>'+t.question+'</p>'+docs.map(f=>'<div class="source">'+f.date+' · '+safe(f.form)+' '+filing(f.path)+'</div>').join('')
+}
 function filingInbox(){
  const host=id('inbox')
- host.innerHTML='<details><summary>SEC filing inbox · '+inbox.records.length+' records</summary><p class="note">'+(inbox.through?'Last scan '+inbox.through:'Two examples · daily collection inactive')+' · All dates. Registration statements and proxies may be outside tech. Watchlist 8-Ks include non-deal filings. None enter Atlas automatically.</p><div class="filters"><input type="search" id="issuer" placeholder="Search filing issuers" aria-label="Filing issuer"><select id="formtype" aria-label="Filing type"><option value="">All forms</option><option>S-1</option><option>S-4</option><option>8-K</option><option>PREM14A</option><option>DEFM14A</option></select></div><div class="sheet" id="docs"></div></details>'
+ const tagged=classified.filter(f=>f.sector>=0),linked=classified.filter(f=>f.deal)
+ host.innerHTML='<details id="queue"><summary>SEC filing inbox · '+classified.length+' filings</summary><p class="note">'+(inbox.through?'Last scan '+inbox.through:'Awaiting first scan')+' · All dates. Issuer tags use an SEC identifier watchlist. An untagged issuer may still be in tech.</p><div class="summary">'+stat('Tagged filings',tagged.length,'Known issuers')+stat('Linked filings',linked.length,'Reviewed evidence')+stat('Distinct deals',new Set(linked.map(f=>f.deal)).size,'Across linked filings')+'</div><div class="filters"><input type="search" id="issuer" placeholder="Issuer or target" aria-label="Filing issuer or target"><select id="formtype" aria-label="Filing type"><option value="">All forms</option><option>S-1</option><option>S-4</option><option>8-K</option><option>PREM14A</option><option>DEFM14A</option></select><select id="stage" aria-label="Review status"><option value="">All statuses</option>'+Object.entries(stages).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><select id="coverage" aria-label="Issuer coverage"><option value="">All issuers</option><option value="tech">Tagged tech</option><option value="other">Untagged</option></select></div><div class="sheet" id="docs"></div></details>'
  let n=40
  function paint(){
- const filtered=inbox.records.filter(r=>r[1].startsWith(id('formtype').value)&&r[2].toLowerCase().includes(id('issuer').value.toLowerCase()))
- id('docs').innerHTML='<table class="left"><thead><tr><th>Filed</th><th>Issuer</th><th>Form</th><th>Source</th></tr></thead><tbody>'+filtered.slice(0,n).map(([d,f,name,path])=>'<tr><td>'+d+'</td><td>'+safe(name)+'</td><td>'+safe(f)+'</td><td>'+filing(path)+'</td></tr>').join('')+'</tbody></table><p class="note">'+filtered.length+' matches</p>'+(filtered.length>n?'<button id="more" class="box">Show more</button>':'')
+ const f=id('formtype').value,s=id('stage').value,c=id('coverage').value,q=id('issuer').value.toLowerCase().trim()
+ const filtered=classified.filter(r=>r.form.startsWith(f)&&(!s||r.stage===s)&&(!c||(c==='tech'?r.sector>=0:r.sector<0))&&(r.name+' '+(r.target||'')).toLowerCase().includes(q))
+ id('docs').innerHTML='<p class="note">'+filtered.length+' matches · Only linked announcements enter the reviewed list from this inbox.</p><table class="left"><thead><tr><th>Filed</th><th>Issuer</th><th>Form</th><th>Review status</th><th>Source</th></tr></thead><tbody>'+filtered.slice(0,n).map(r=>'<tr><td>'+r.date+'</td><td>'+safe(r.name)+'<small>'+(r.sector>=0?sectors[r.sector][0]:'Untagged')+'</small></td><td>'+safe(r.form)+'<small>'+r.kind+'</small></td><td>'+(r.deal?'<button class="jump" data-deal="'+actual.indexOf(r.deal)+'">'+r.target+' ↗</button><small>Linked to deal</small>':stages[r.stage])+'</td><td>'+filing(r.path)+'</td></tr>').join('')+'</tbody></table>'+(filtered.length>n?'<button id="more" class="box">Show more</button>':'')
  if(filtered.length>n)id('more').onclick=()=>{n+=40;paint()}
  }
- id('issuer').oninput=id('formtype').onchange=()=>{n=40;paint()};paint()
+ id('docs').onclick=e=>{
+ const b=e.target.closest('[data-deal]');if(!b)return
+ const t=actual[+b.dataset.deal];sel=filter=t.i;query=t.n;day=t.d;page=1
+ update();renderPage();id('ledger').querySelector('details').open=true;id('ledger').scrollIntoView()
+ }
+ id('issuer').oninput=id('formtype').onchange=id('stage').onchange=id('coverage').onchange=()=>{n=40;paint()};paint()
 }
-
 function transactionPage(){
  id('content').innerHTML='<div class="filters"><input type="search" id="search" maxlength="100" placeholder="Search buyer or target" aria-label="Search buyer or target"><select id="filter" aria-label="Sector"><option value="-1">All sectors</option>'+sectors.map((s,i)=>'<option value="'+i+'">'+s[0]+'</option>').join('')+'</select><select id="sort" aria-label="Sort transactions"><option value="recent">Newest first</option><option value="largest">Largest first</option><option value="oldest">Oldest first</option></select><button class="box" id="csv">Export CSV ↓</button></div><div id="ledger"></div>'
  if(real){
- id('content').insertAdjacentHTML('afterbegin','<div id="inbox"></div><p class="note">Announcement amounts use different valuation bases. Totals are indicative. Expand a target for an interview question.</p>')
+ id('content').insertAdjacentHTML('afterbegin','<div id="inbox"></div><p class="note">Amounts use different valuation bases. A dash means no aggregate value was entered. Expand a target for filing history and an interview question.</p>')
  filingInbox()
  }
  id('filter').value=filter;id('search').value=query;id('sort').value=order
@@ -485,11 +512,11 @@ function transactionPage(){
 }
 function ledger(){
  const list=rows.filter(r=>filter<0||r.i===filter).flatMap(r=>r.list).filter(r=>r.n.toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>order==='largest'?b.v-a.v:order==='recent'?b.d-a.d:a.d-b.d)
- const count=list.length,pages=Math.max(1,Math.ceil(count/15)),sum=list.reduce((a,t)=>a+t.v,0)
+ const count=list.length,pages=Math.max(1,Math.ceil(count/15)),priced=list.filter(t=>t.v!=null),sum=priced.reduce((a,t)=>a+t.v,0)
  page=Math.min(page,pages);const offset=(page-1)*15
- id('ledger').innerHTML='<div class="summary">'+stat('Deals',count)+stat('Disclosed value',money(sum))+stat('Average deal',count?money(Math.round(sum/count)):'—')+'</div>'+(count?'<div class="sheet"><table class="left"><thead><tr><th>Announced</th><th>Buyer</th><th>Target</th><th>Sector</th><th>Value</th></tr></thead><tbody>'+list.slice(offset,offset+15).map(t=>{
+ id('ledger').innerHTML='<div class="summary">'+stat('Deals',count)+stat('Disclosed value',priced.length?money(sum):'—',priced.length+' of '+count+' priced')+stat('Average priced deal',priced.length?money(Math.round(sum/priced.length)):'—')+'</div>'+(count?'<div class="sheet"><table class="left"><thead><tr><th>Announced</th><th>Buyer</th><th>Target</th><th>Sector</th><th>Value</th></tr></thead><tbody>'+list.slice(offset,offset+15).map(t=>{
  const [buyer,target]=t.n.split(' / ')
- return '<tr><td>'+date(t.d)+(real?'<br>'+filing(t.path):'')+'</td><td>'+buyer+'</td><td>'+(real?'<details class="thesis"><summary>'+target+'</summary><p>'+t.question+'</p></details>':target)+'</td><td><a href="'+url('atlas',t.i)+'">'+sectors[t.i][0]+' ↗</a></td><td>'+money(t.v)+(real?'<small>'+t.basis+'</small>':'')+'</td></tr>'
+ return '<tr><td>'+date(t.d)+(real?'<br>'+filing(t.path):'')+'</td><td>'+buyer+'</td><td>'+(real?'<details class="thesis"><summary>'+target+'</summary>'+evidence(t)+'</details>':target)+'</td><td><a href="'+url('atlas',t.i)+'">'+sectors[t.i][0]+' ↗</a></td><td>'+money(t.v)+(real?'<small>'+t.basis+'</small>':'')+'</td></tr>'
  }).join('')+'</tbody></table></div>':'<p>No matches. Try another name, sector or date range.</p>')+'<div class="paging"><span>'+(count?(offset+1)+'–'+Math.min(offset+15,count)+' of '+count:'0 deals')+'</span><div><button class="box" id="prev">← Previous</button><button class="box" id="next">Next →</button></div></div>'
  id('prev').disabled=page===1;id('next').disabled=page===pages
  for(const [key,step] of [['prev',-1],['next',1]])id(key).onclick=()=>{page+=step;ledger();id('content').scrollIntoView()}
@@ -502,14 +529,14 @@ function ledger(){
 function methodology(){
  const r=rows[sel]
  const guide=(n,title,html)=>'<section class="guide"><div><div class="eyebrow">'+n+'</div><h2>'+title+'</h2></div><div>'+html+'</div></section>'
- id('content').innerHTML=guide('01','Data coverage',real?'<p>This historical sample contains '+actual.length+' selected announcements from 2024–25. Each transaction links to its SEC source. Dates reflect announcement days, not closing dates. Sectors are analyst classifications. Questions are research prompts.</p><p>Coverage is incomplete. A zero means no record in this sample. Rankings do not establish sector trends. The first comparison window can predate coverage. Values mix equity, enterprise, upfront and other disclosed amounts. Do not use the sum as a comparable valuation measure.</p><p>The filing inbox is separate. Multiple filings can relate to one deal. Switch to Demo data for a full simulated landscape.</p>':'<p>All company names, deal records and trends in this prototype are simulated. Delphi covers 12 example technology sectors. It has no live SEC feed and makes no predictions.</p><p>Each deal is assigned to one sector. Values are in US dollars. The transaction export includes all filtered rows, with amounts in millions.</p>')+
+ id('content').innerHTML=guide('01','Data coverage',real?'<p>This historical sample contains '+actual.length+' selected announcements from 2024–26. Each transaction links to its SEC source. Dates reflect announcement days, not closing dates. Sectors are analyst classifications. Questions are research prompts.</p><p>Coverage is incomplete. A zero means no record in this sample. Rankings do not establish sector trends. The first comparison window can predate coverage. Values mix equity, enterprise, upfront and other disclosed amounts. Do not use the sum as a comparable valuation measure.</p><p>The filing inbox classifies each accession by form and maps known issuer identifiers to a sector. An 8-K can cover unrelated events. An S-4 can register an exchange offer. An S-1 does not establish an IPO. Reviewed deals are counted once on announcement, not on each subsequent filing. Per-share-only offers count toward volume. They are excluded from dollar aggregates and averages. Value charts show only priced amounts. Multiple filings can relate to one deal. Switch to Demo data for a full simulated landscape.</p>':'<p>All company names, deal records and trends in this prototype are simulated. Delphi covers 12 example technology sectors. It has no live SEC feed and makes no predictions.</p><p>Each deal is assigned to one sector. Values are in US dollars. The transaction export includes all filtered rows, with amounts in millions.</p>')+
  guide('02','Windows and change','<p>Each window ends on the selected date, inclusive. The comparison covers the immediately preceding 30, 90 or 365 days. Change equals the difference divided by the prior amount. With no prior activity, a positive amount shows as New. Two empty windows show 0%.</p><div class="example"><b>'+sectors[sel][0]+' · '+(value?'Disclosed value':'Deal count')+'</b><br>'+date(day-span+1)+' – '+date(day)+' &nbsp; '+format(r.now)+'<br>'+date(day-2*span+1)+' – '+date(day-span)+' &nbsp; '+format(r.prev)+'<br>Change &nbsp; '+pct(r.delta)+'</div><a href="'+url('transactions',sel,sel)+'">Inspect these transactions →</a>')+
  guide('03','Reading the terrain','<p>Each marker has a fixed position. Height compares the selected metric to the largest sector in the same window. Since the tallest peak resets at each date, use the sidebar for absolute comparisons.</p><p><i class="ramp" style="display:inline-block"></i> &nbsp; Blue represents declining activity, cyan indicates little change and amber marks growth. The color scale saturates at ±50%. Lower slopes are dimmed. New sectors use a neutral color.</p><p>Only markers represent observations. The ridges between them are interpolated. Light pulses and gold arcs illustrate possible technology relationships. They do not measure capital flows.</p>')+
  guide('04','Checking a signal','<p>Signals ranks the percentage changes before rounding. Sectors without a prior baseline appear last in growth and decline rankings. Each sparkline divides the window into twelve intervals. The Atlas chart uses six intervals, labeled by start date.</p><p>One large acquisition can drive a sharp jump in value. Compare deal counts, then inspect the largest transactions before drawing conclusions.</p><a href="'+url('signals')+'">Compare sectors →</a>')
 }
 id('all').onclick=()=>go('transactions',sel)
 id('demo').onchange=e=>{
- real=e.target.value==='sec';day=lastDay();sel=real?4:0;span=real?365:90
+ real=e.target.value==='sec';day=lastDay();sel=real?7:0;span=real?365:90
  filter=-1;query='';order='recent';page=1;value=false
  location.href=url(route)
 }

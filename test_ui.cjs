@@ -23,8 +23,18 @@ const store={},fn=n=>store[n]??=new Element(),document={addEventListener(){},get
 const window={scrollTo(){},addEventListener(){}},location={hash:'',pathname:'/site/index.html',search:''},history={replaceState(a,b,url){if(url.startsWith('#'))location.hash=url;else location.search='?'+url.split('?')[1]}}
 const code=true?['records','filings','delphi'].map(f=>require('fs').readFileSync('site/'+f+'.js','utf8')).join(';'):require('fs').readFileSync('Delphi.html','utf8').split('<script>')[1].split('</script>')[0]
 eval(code+`
-assert(real);assert.equal(rows[4].total,57000);assert.equal(rows[4].list.length,2);assert.equal(actual.length,12)
-assert.equal(new Set(actual.map(t=>t.path)).size,12)
+assert(real);assert.equal(rows[7].list.length,3);assert.equal(rows[7].total,12100)
+assert.equal(classified.length,inbox.records.length)
+assert.equal(classified.filter(r=>r.target==='Lumentum').length,4)
+assert.equal(actual.filter(t=>t.n.endsWith(' / Lumentum')).length,1)
+assert.equal(classify(['2026-12-01','S-4/A','New','123/123/file']).stage,'amendment')
+assert.equal(classify(['2026-12-01','S-1','New','123/123/file']).stage,'offering')
+assert.equal(classify(['2026-12-01','8-K','New','123/123/file']).stage,'report')
+follow(url('transactions',7,7));assert(id('ledger').innerHTML.includes('2 of 3 priced'));assert(id('ledger').innerHTML.includes('$6.05B'))
+id('stage').onchange({target:{}});id('stage').value='linked';id('stage').onchange();assert(id('docs').innerHTML.includes('Lumentum'));id('stage').value=''
+day=(Date.UTC(2025,11,31)-start)/DAY;select(4);update()
+assert.equal(rows[4].total,57000);assert.equal(rows[4].list.length,2);assert.equal(actual.length,19)
+assert.equal(new Set(actual.map(t=>t.path)).size,19)
 for(let t of actual)assert(filing(t.path).includes('https://www.sec.gov'))
 follow(id('signals').href); assert(id('ranking').innerHTML.includes('Cybersecurity'))
 follow(url('transactions',4,4));assert(id('ledger').innerHTML.includes('CyberArk'));assert(!id('ledger').innerHTML.includes('Aster'));id('issuer').value='CoreWeave';id('issuer').oninput();assert(id('docs').innerHTML.includes('CoreWeave'))
