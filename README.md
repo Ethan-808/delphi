@@ -1,2 +1,21 @@
-# delphi
-Interactive technology M&amp;A atlas with SEC-linked deals, sector comparisons and a daily EDGAR filing inbox.
+# Delphi
+
+Open site/index.html in a browser. The site is static and works offline except for outbound filing links. Serve the contents of site/ as the website. Keep the collector and tests outside that directory.
+
+## Data boundaries
+
+The default view contains 12 selected 2024–25 announcements. The rows in site/records.js are reviewed entries, each backed by an SEC exhibit or filing. The date is the press announcement date, not an EDGAR acceptance timestamp. The snapshot is unsuitable for trading, forecasting, market share estimates or point-in-time backtests. Values mix bases. Use the export for the exact basis and USD millions. The second dataset is synthetic.
+
+The filing inbox on Transactions is a discovery queue independent of the historical sample and date controls. It contains two examples until the first refresh. The collector reads SEC quarterly master indexes, initially looking back 35 days. It rescans a five-day overlap on subsequent runs. S-1 and S-4 registrations, amendments and preliminary and definitive merger proxies include non-tech issuers. 8-K coverage is limited to the CIKs in WATCH. No filing is assumed to represent a completed IPO or acquisition. Distinct filings are retained by accession. The inbox is append-only, so resolve corrections manually.
+
+## Running the pipeline
+
+Use Python 3.10 or newer with a timezone database. Run python3 -m unittest test_collect. Set SEC_USER_AGENT in the environment to an identifying project or organization name and monitored contact email, then run python3 collect.py. Check the filing inbox and its last scan date. SEC index availability can lag. A failed request or invalid response aborts before the snapshot is replaced. Review https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data for access guidance.
+
+For GitHub Actions, preserve the hidden .github directory at the repository root. Set SEC_USER_AGENT as an Actions secret. The workflow needs permission to write site/filings.js on the default branch. Set GitHub Pages to GitHub Actions. Dispatch Publish Delphi and refresh EDGAR once, inspect the result, and check the next scheduled run at 10:24 UTC. The workflow publishes only site/. Pushes to main publish the existing snapshot. Scheduled and manual runs collect filings, test and publish the updated snapshot.
+
+## Reviewing candidates
+
+Open each filing and check whether it describes a new definitive agreement. Compare the parties, agreement date and terms against existing entries. Combine duplicate announcements and subsequent amendments under the same event. Do not add a closing as a second deal. Review the consideration basis, sector and evidence. The current map supports priced USD announcements only. Keep unknown values in the inbox and never enter zero as a placeholder. The reviewed timeline is currently limited to 2024–25. Expand the date limits and test the comparison windows before adding later announcements. Only curated entries should be added to records.js. Do not copy untrusted filing HTML into the static site.
+
+The JavaScript tests in test_ui.cjs use mocked DOM and WebGL interfaces. Run MULTI=1 node test_ui.cjs from the project root. These tests do not verify the GPU output or visual layout.
