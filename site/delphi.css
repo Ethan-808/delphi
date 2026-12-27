@@ -87,3 +87,18 @@ summary{cursor:pointer;color:var(--ice);font-weight:500}
 #pages .companyDeal p{margin:5px 0}
 #issuerChoice{max-width:min(100%,470px)}
 @media(max-width:600px){nav{overflow-x:auto;gap:16px}nav a{flex-shrink:0}#issuerChoice{width:100%}}
+
+#annualReport{border-block:1px solid #203847;padding:18px 0 6px;margin:20px 0 24px}
+#annualReport .box{display:inline-flex;align-items:center;color:var(--ice)}
+#annualReport h2{margin:0}
+.annualGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.annualItem{padding:17px 19px;border:1px solid #1b3646;background:#091b28;border-radius:8px;display:flex;flex-direction:column}
+.annualItem h3{font-size:15px;color:var(--ice);font-weight:500;margin:0 0 9px}
+#pages .annualItem p{color:#d3e2eb;line-height:1.6;overflow-wrap:anywhere}
+.annualItem a{font-size:13px;margin-top:auto;align-self:flex-start}
+.issuerControls #issuerChoice{flex:2;min-width:min(100%,270px)}
+@media(max-width:760px){.annualGrid{grid-template-columns:1fr}.issuerControls>*{flex:1 1 44%}.issuerControls #companySearch{flex-basis:100%}}
+.peerLinks{font-size:14px;margin-bottom:14px}
+.peerLinks div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.peerLinks a{padding:6px 10px;background:#0b2634;border-radius:5px;color:#cceeff}
+.annualItem:only-child,.annualItem:last-child:nth-child(odd){grid-column:1/-1}

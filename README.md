@@ -33,3 +33,9 @@ Run python3 -m unittest test_collect test_analyze, node test_intelligence.cjs an
 The fixed ticker list in universe.py resolves once to SEC identifiers in site/coverage.js. The automatic daily job indexes Item 2.01 filings from each issuer’s recent SEC submissions in site/events.js and incrementally extracts text into site/research.js. The archive is separate from reviewed announcements. Recent comparable report pairs are prioritized during backfill. All four data files and the reviewed records are public. Never put credentials or investor notes in them.
 
 site/proxies.js contains a separate historical DEFM14A index across all industries from 2020. Run python3 proxies.py before analyze.py for a new local build. The coverage mapping is pinned to CIKs so ticker changes require manual review. The filing archive counts accessions, including multiple filings for a single transaction. Text coverage grows incrementally as processing time permits.
+
+## Annual profiles
+
+The scheduled workflow runs annual.py after collection. It checks SEC submissions for the latest 10-K, 20-F or 40-F by issuer. Each site/annual/<CIK>.json file retains dated source links and available short excerpts. Reports are fetched by the Companies page only when selected. A new filing is appended to the cache, so earlier as-of views can continue to use the prior snapshot. The first run does not reconstruct previous years. 40-F reports are linked without automatic excerpts.
+
+Industry groups for screening and matched peer calculations are defined in site/company.js. Test each new ticker against that mapping with node test_ui.cjs. Run python3 -m unittest test_annual for extraction tests.

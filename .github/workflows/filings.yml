@@ -43,7 +43,7 @@ jobs:
           if [ "${{ github.event_name }}" != push ] || [ ! -f site/annual/version2 ]; then
             python3 annual.py
           fi
-      - run: node test_intelligence.cjs && node test_ui.cjs
+      - run: node test_intelligence.cjs && node test_ui.cjs && node test_profiles.cjs
       - name: Retain the last successful snapshot
         run: |
           git config user.name "github-actions[bot]"
