@@ -82,3 +82,8 @@ summary{cursor:pointer;color:var(--ice);font-weight:500}
 @media(max-width:720px){.finding{grid-template-columns:1fr}.finding>div{padding:10px 14px}.finding strong{display:inline;margin-left:10px;font-size:16px}.finding strong:after{content:"";display:block}}
 
 #archive{border-bottom:1px solid var(--line);margin:14px 0}#archive .issuerCell{white-space:normal;min-width:180px;max-width:400px}#archive summary{padding:6px 0}#archive .replay{margin:0} .pairs{max-height:330px;overflow:auto}
+.companyDeal{border-left:2px solid var(--ice);padding:15px 20px;background:#081824;margin:12px 0}
+.companyDeal h3{font-weight:500;margin:6px 0}
+#pages .companyDeal p{margin:5px 0}
+#issuerChoice{max-width:min(100%,470px)}
+@media(max-width:600px){nav{overflow-x:auto;gap:16px}nav a{flex-shrink:0}#issuerChoice{width:100%}}

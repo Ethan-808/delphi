@@ -351,8 +351,8 @@ id('years').style.position='relative';id('years').style.height='15px';
 id('range').oninput=e=>seek(+e.target.value)
 for(let year=2019;year<=2026;year++){let b=document.createElement('button');b.textContent=year;b.title="Jump to end of "+year;b.onclick=()=>seek(Math.min(end,(Date.UTC(year+1,0,0)-start)/DAY));b.style.position='absolute';b.style.left=((Date.UTC(year,6,1)-start)/DAY/end*100)+'%';b.style.transform='translateX(-50%)';id('years').append(b)}
 id('play').onclick=()=>{if(playing){pause();sync();return}if(day>=lastDay())day=firstDay();playing=setInterval(()=>{day=Math.min(day+(real?5:14),lastDay());update();if(day===lastDay()){pause();sync()}},280);update();id('play').textContent='Ⅱ';id('play').ariaLabel='Pause timeline'}
-const files={atlas:'index.html',signals:'signals.html',transactions:'transactions.html',methodology:'methodology.html'}
-const titles={atlas:'Atlas',signals:'Signals',transactions:'Transactions',methodology:'Methodology'}
+const files={atlas:'index.html',signals:'signals.html',companies:'companies.html',transactions:'transactions.html',methodology:'methodology.html'}
+const titles={atlas:'Atlas',signals:'Signals',companies:'Companies',transactions:'Transactions',methodology:'Methodology'}
 const standalone=false
 let route='atlas',filter=-1,query='',order='recent',page=1,ranking='change'
 const iso=d=>new Date(start+d*DAY).toISOString().slice(0,10)
@@ -366,6 +366,7 @@ const params=(target,sector=sel,scope=filter)=>{
  if(order!=='recent')p.set('sort',order)
  if(page>1)p.set('page',page)
  }
+ if(target==='companies'){p.set('company',company);p.set('data','sec')}
  if(target==='signals')p.set('rank',ranking)
  return p.toString()
 }
@@ -389,7 +390,9 @@ function parseRoute(){
  const [path,args]=location.hash.slice(2).split('?')
  route=(standalone?Object.keys(files).find(k=>k===path):Object.keys(files).find(k=>location.pathname.endsWith('/'+files[k])))||'atlas'
  const p=new URLSearchParams(standalone?args:location.search)
- real=p.get('data')!=='demo'
+ real=route==='companies'||p.get('data')!=='demo'
+ company=companies.find(([,v])=>v[2]===p.get('company'))?.[1][2]||'MRVL'
+ id('demo').disabled=route==='companies'
  id('demo').value=real?'sec':'demo'
  id('range').min=firstDay();id('range').max=lastDay()
  document.querySelectorAll('#years button').forEach(b=>{
@@ -429,6 +432,11 @@ function controls(){
 function renderPage(){
  const method=route==='methodology',signals=route==='signals'
  id('pages').innerHTML='<div class="pagehead"><div><div class="eyebrow">Delphi &nbsp; / &nbsp; '+(method?'Field guide':signals?'Sector momentum':'Deal database')+'</div><h1>'+titles[route]+'</h1></div>'+(method?'<a class="box" href="'+url('atlas')+'">Return to Atlas ↗</a>':controls())+'</div><p>'+(method?'How to interpret the Atlas and check the numbers behind each peak.':date(day-span+1)+' – '+date(day)+' &nbsp; · &nbsp; '+(real?'Selected SEC announcements · incomplete coverage':'Simulated data'))+'</p><div id="content"></div>'
+ if(route==='companies'){
+ id('pages').innerHTML='<div class="pagehead"><div><div class="eyebrow">Delphi / Issuer research</div><h1>Companies</h1></div><div class="filters"><input id="asof" aria-label="As of date" type="date" min="'+iso(firstDay())+'" max="'+iso(lastDay())+'" value="'+iso(day)+'"></div></div><p>Compare an issuer’s latest filing with the same form a year earlier. Peers share its assigned sector and exclude the selected company.</p><div id="content"></div>'
+ id('asof').onchange=e=>{if(Number.isFinite(e.target.valueAsNumber)){day=clamp((e.target.valueAsNumber-start)/DAY,firstDay(),lastDay());update();renderPage()}}
+ return companyPage()
+ }
  if(method)return methodology()
  id('asof').onchange=e=>{const n=(e.target.valueAsNumber-start)/DAY;if(Number.isFinite(n))day=clamp(n,firstDay(),lastDay());page=1;update();renderPage()}
  id('period').onchange=e=>{span=+e.target.value;page=1;update();renderPage()}
