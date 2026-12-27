@@ -27,3 +27,7 @@ Run python3 analyze.py after collection with SEC_USER_AGENT set in the environme
 Signals compares paired reports as of the selected filing date. Read site/intelligence.js for the exact sign test, multiple testing adjustment, concept similarity and historical replay. Inspect individual sources before interpreting changes. The retrospective watchlist and selected transactions are unsuitable for measuring predictive accuracy. Agreement cues never create deals automatically.
 
 Run python3 -m unittest test_collect test_analyze, node test_intelligence.cjs and node test_ui.cjs with both generated snapshots present.
+
+## Expanded coverage
+
+The fixed ticker list in universe.py resolves once to SEC identifiers in site/coverage.js. The automatic daily job indexes Item 2.01 filings from each issuer’s recent SEC submissions in site/events.js and incrementally extracts text into site/research.js. The archive is separate from reviewed announcements. Recent comparable report pairs are prioritized during backfill. All four data files and the reviewed records are public. Never put credentials or investor notes in them.

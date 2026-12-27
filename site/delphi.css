@@ -80,3 +80,5 @@ summary{cursor:pointer;color:var(--ice);font-weight:500}
 .finding span{color:var(--ice);font-size:13px}
 #pages .pulse h2{margin-top:10px}
 @media(max-width:720px){.finding{grid-template-columns:1fr}.finding>div{padding:10px 14px}.finding strong{display:inline;margin-left:10px;font-size:16px}.finding strong:after{content:"";display:block}}
+
+#archive{border-bottom:1px solid var(--line);margin:14px 0}#archive .issuerCell{white-space:normal;min-width:180px;max-width:400px}#archive summary{padding:6px 0}#archive .replay{margin:0} .pairs{max-height:330px;overflow:auto}

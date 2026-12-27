@@ -11,7 +11,7 @@ class TestNLP(unittest.TestCase):
         self.assertNotIn('cue',r)
         self.assertEqual(r['hits']['3'],40)
     def test_jobs(self):
-        self.assertEqual(sum(j['kind']=='reviewed' for j in jobs()),19)
+        self.assertEqual(sum(j['kind']=='reviewed' for j in jobs()),33)
         for j in jobs():self.assertFalse(j['form'].endswith('/A'))
     def test_archive(self):
         from analyze import submission_rows

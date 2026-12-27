@@ -133,6 +133,15 @@ def main():
     start=time.monotonic()
     old=json.loads(OUT.read_text().split('=',1)[1]) if OUT.exists() else {'docs':[]}
     cache={d['path']:d for d in old['docs']}
+    if os.getenv('GITHUB_EVENT_NAME')=='push' and (ROOT/'events.js').exists():
+        for j in jobs():
+            if j['kind']=='reviewed' and j['path'] not in cache:
+                try:cache[j['path']]=process(j,agent)
+                except (OSError,ValueError):print('Deferred announcement',j['issuer'])
+        if len(cache)!=len(old['docs']):
+            old['docs']=list(cache.values())
+            OUT.write_text('const research='+json.dumps(old,ensure_ascii=True,separators=(',',':')).replace('<','\\u003c')+'\n')
+        return
     companies=universe.load(agent,request,PANEL)
     batch=list(jobs());errors=0
     archive=ROOT/'events.js'

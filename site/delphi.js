@@ -449,7 +449,7 @@ function signalsPage(){
  const up=rows.filter(r=>r.now>r.prev).length
  id('content').innerHTML='<div class="summary">'+stat(value?'Disclosed value':'Deals',format(total),'Current window')+stat('Prior window',format(prev),windowName()+' earlier')+stat('Rising sectors',up+' / '+rows.length,'Including new activity')+'</div><div class="barrow"><h2>Sector rankings</h2><select id="rank" aria-label="Sort signals"><option value="change">Fastest growth</option><option value="fall">Steepest decline</option><option value="current">Highest activity</option></select></div><div id="ranking" class="sheet"></div><p class="note">Select a sector to locate it on the Atlas. Trend lines use a separate scale for each sector. Change bars stop at ±100%.</p>'
  if(real)id('content').insertAdjacentHTML('afterbegin','<p class="note">These are selected deals. A blank sector does not imply inactivity. Amounts mix valuation bases.</p>')
- if(real)id('content').insertAdjacentHTML('afterbegin',researchView())
+ if(real){id('content').insertAdjacentHTML('afterbegin',researchView());bindSources()}
  id('rank').value=ranking;id('rank').onchange=e=>{ranking=e.target.value;rankRows();sync()};rankRows()
 }
 function rankRows(){
@@ -468,7 +468,7 @@ const coverage=[
 ]
 function classify(row){
  const [date,form,name,path]=row,[cik,accession]=path.split('/')
- const sector=coverage.findIndex(ids=>ids.includes(+cik))
+ const sector=universe[cik]?.[1]??coverage.findIndex(ids=>ids.includes(+cik))
  const target=crosswalk[accession],deal=target&&actual.find(t=>t.n.endsWith(' / '+target))
  const kind=form.startsWith('S-1')?'Registration':form.startsWith('S-4')?'Securities exchange':form==='PREM14A'?'Preliminary proxy':form==='DEFM14A'?'Definitive proxy':'Current report'
  const stage=deal?'linked':form.endsWith('/A')?'amendment':form.startsWith('S-1')?'offering':form==='8-K'?'report':'review'
@@ -502,8 +502,8 @@ function filingInbox(){
 function transactionPage(){
  id('content').innerHTML='<div class="filters"><input type="search" id="search" maxlength="100" placeholder="Search buyer or target" aria-label="Search buyer or target"><select id="filter" aria-label="Sector"><option value="-1">All sectors</option>'+sectors.map((s,i)=>'<option value="'+i+'">'+s[0]+'</option>').join('')+'</select><select id="sort" aria-label="Sort transactions"><option value="recent">Newest first</option><option value="largest">Largest first</option><option value="oldest">Oldest first</option></select><button class="box" id="csv">Export CSV ↓</button></div><div id="ledger"></div>'
  if(real){
- id('content').insertAdjacentHTML('afterbegin','<div id="inbox"></div><p class="note">Amounts use different valuation bases. A dash means no aggregate value was entered. Expand a target for filing history and an interview question.</p>')
- filingInbox()
+ id('content').insertAdjacentHTML('afterbegin','<div id="archive"></div><div id="inbox"></div><p class="note">Amounts use different valuation bases. A dash means no aggregate value was entered. Expand a target for filing history and an interview question.</p>')
+ archivePanel();filingInbox()
  }
  id('filter').value=filter;id('search').value=query;id('sort').value=order
  const refresh=()=>{page=1;ledger()}

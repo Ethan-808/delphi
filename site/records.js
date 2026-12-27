@@ -31,3 +31,24 @@ const crosswalk={
  '000110465926133339':'Lumentum','000119312526502188':'BILL','000114036126048888':'Research Solutions',
  '000114036124019383':'Ansys'
 }
+
+// Reviewed against the linked announcement exhibits. Count at announcement regardless of later outcome.
+reviewed.push(
+['2024-04-22',5,'CoStar','Matterport',2100,'Equity value','1819394/000110465924049762/tm2411308d2_ex99-1.htm','Why was enterprise value below equity value, and how could virtual tours raise marketplace conversion?'],
+['2024-08-19',2,'AMD','ZT Systems',4900,'Including up to $400M contingent','2488/000119312524202457/d808469dex991.htm','How much would AMD pay without the contingent portion? Which integration milestones could justify the difference?'],
+['2025-03-10',5,'ServiceNow','Moveworks',2850,'Cash and stock before adjustments','1373715/000137371525000096/prmavericks3-10.htm','Does enterprise search give ServiceNow a new distribution channel or replace existing features?'],
+['2025-03-10',11,'Rocket Companies','Redfin',1750,'Equity value','1382821/000162828025011457/exhibit991-8xk31025.htm','What mortgage conversion rate would justify acquiring a brokerage instead of buying leads?'],
+['2025-07-07',2,'CoreWeave','Core Scientific',9000,'Implied equity at announcement','1839341/000119312525155925/d52423dex991.htm','How does owning a data center change fixed costs and leverage compared with leasing it?'],
+['2025-09-22',0,'Ciena','Nubis Communications',270,'Cash before adjustments','936395/000162828025042266/a250922pressrelease.htm','What makes optical interconnects valuable as compute clusters scale?'],
+['2025-11-19',3,'Palo Alto Networks','Chronosphere',3350,'Cash and replacement awards','1327567/000132756725000032/ex992pressrelease.htm','How much overlap is there between the buyers of observability and security software?'],
+['2025-12-08',3,'IBM','Confluent',11000,'Enterprise value','1699838/000110465925119082/tm2532777d3_ex99-1.htm','How might a real-time data layer help IBM sell additional cloud services?'],
+['2026-05-04',2,'Lattice Semiconductor','AMI',1650,'Cash-free and debt-free','855658/000143774926014654/ex_955285.htm','How would adding firmware affect the mix of licensing revenue and semiconductor sales?']
+)
+
+reviewed.push(
+['2024-07-11',7,'Bain Capital','Envestnet',4500,'Transaction value','1337619/000121390024060651/ea020926101ex99-1_envestnet.htm','How sensitive are platform fees to market movements and advisor retention?'],
+['2025-01-07',5,'Paychex','Paycor',4100,'Enterprise value','1839439/000119312525002903/d856120dex991.htm','Which payroll costs could be consolidated without increasing customer churn?'],
+['2025-02-07',3,'Turn/River Capital','SolarWinds',4400,'Enterprise value','1739942/000119312525022306/d910729dex991.htm','How much leverage can recurring maintenance and subscription revenue support?'],
+['2025-08-21',5,'Workday','Paradox',null,'No aggregate entered','1327811/000132781125000182/wday-082125x991.htm','Which recruiting workflows would customers pay for separately from core HCM?'],
+['2025-09-11',4,'F5','CalypsoAI',180,'Purchase consideration','1048695/000104869525000143/ex991-item7019112025.htm','Can F5 distribute AI security to existing application security customers?']
+)
