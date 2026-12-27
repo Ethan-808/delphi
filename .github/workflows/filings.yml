@@ -25,6 +25,13 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python3 collect.py
+      - name: Index historical definitive merger proxies
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          if [ "${{ github.event_name }}" != push ] || [ ! -s site/proxies.js ]; then
+            python3 proxies.py
+          fi
       - name: Analyze public SEC documents and backfill the issuer panel
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
@@ -34,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/filings.js site/research.js site/coverage.js site/events.js
+          git add site/filings.js site/research.js site/coverage.js site/events.js site/proxies.js
           git diff --cached --quiet || (git commit -m 'Refresh SEC filing inbox' && git push)
       - name: Keep each page and its data on the same release
         run: |
