@@ -13,13 +13,13 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 36
     permissions:
       contents: write
       pages: read
     steps:
       - uses: actions/checkout@v6
-      - run: python3 -m unittest test_collect test_analyze
+      - run: python3 -m unittest test_collect test_analyze test_annual
       - name: Collect SEC filing candidates
         if: github.event_name != 'push'
         env:
@@ -36,12 +36,19 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python3 analyze.py
+      - name: Cache annual report excerpts
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          if [ "${{ github.event_name }}" != push ] || [ ! -d site/annual ]; then
+            python3 annual.py
+          fi
       - run: node test_intelligence.cjs && node test_ui.cjs
       - name: Retain the last successful snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/filings.js site/research.js site/coverage.js site/events.js site/proxies.js
+          git add site/annual site/filings.js site/research.js site/coverage.js site/events.js site/proxies.js
           git diff --cached --quiet || (git commit -m 'Refresh SEC filing inbox' && git push)
       - name: Keep each page and its data on the same release
         run: |
