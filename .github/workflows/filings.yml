@@ -40,7 +40,7 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
-          if [ "${{ github.event_name }}" != push ] || [ ! -d site/annual ]; then
+          if [ "${{ github.event_name }}" != push ] || [ ! -f site/annual/version2 ]; then
             python3 annual.py
           fi
       - run: node test_intelligence.cjs && node test_ui.cjs
