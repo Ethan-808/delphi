@@ -1,5 +1,9 @@
 """Bounded SEC text collection. Persist features and short evidence, never full filings."""
 import datetime as dt
+import threading, universe
+from concurrent.futures import ThreadPoolExecutor
+gate=threading.Lock()
+halt=threading.Event()
 import html, re, os, time, json, urllib.request, urllib.error
 from pathlib import Path
 from collections import Counter
@@ -69,23 +73,33 @@ def extract(text,report=False):
     return result
 
 def request(url,agent,limit=6000000):
-    time.sleep(.32)
+
     req=urllib.request.Request(url,headers={'User-Agent':agent,'Accept-Encoding':'identity'})
     for attempt in range(3):
+        with gate:
+            if halt.is_set():raise RuntimeError('SEC collection paused')
+            time.sleep(.26)
         try:
             with urllib.request.urlopen(req,timeout=24) as r:
                 data=r.read(limit+1)
-                if b'Undeclared Automated Tool' in data[:5000]:raise RuntimeError('SEC access limited')
+                if b'Undeclared Automated Tool' in data[:5000]:halt.set();raise RuntimeError('SEC access limited')
                 return data[:limit].decode('utf8','replace'),len(data)>limit
         except urllib.error.HTTPError as err:
             if err.code not in (403,429,500,502,503,504):raise
-            if attempt==2:raise RuntimeError('SEC rate limit or service outage') from None
+            if attempt==2:halt.set();raise RuntimeError('SEC rate limit or service outage') from None
             time.sleep(10*2**attempt)
 
 def report_jobs(cik,name,agent):
     raw,_=request(f'https://data.sec.gov/submissions/CIK{cik:010d}.json',agent,12000000)
     recent=json.loads(raw)['filings']['recent']
+    yield from submission_rows(cik,name,recent)
+
+def submission_rows(cik,name,recent):
     for i,form in enumerate(recent['form']):
+        if form=='8-K' and recent['filingDate'][i]>='2023-01-01' and '2.01' in recent['items'][i].replace(' ','').split(','):
+            acc=recent['accessionNumber'][i]
+            yield dict(day=recent['filingDate'][i],form=form,issuer=name,path=f"{cik}/{acc.replace('-','')}/{acc}.txt",kind='event')
+            continue
         day=recent['filingDate'][i]
         if form not in ('10-Q','10-K') or day<'2023-01-01':continue
         accession=recent['accessionNumber'][i].replace('-','')
@@ -119,21 +133,53 @@ def main():
     start=time.monotonic()
     old=json.loads(OUT.read_text().split('=',1)[1]) if OUT.exists() else {'docs':[]}
     cache={d['path']:d for d in old['docs']}
+    companies=universe.load(agent,request,PANEL)
     batch=list(jobs());errors=0
-    for cik,name in PANEL.items():
-        try:batch.extend(report_jobs(cik,name,agent))
-        except (OSError,ValueError,KeyError):errors+=1
-    batch.sort(key=lambda d:({'reviewed':0,'report':1,'inbox':2}[d['kind']],d['day'] if d['kind']=='report' else ''))
+    archive=ROOT/'events.js'
+    events=json.loads(archive.read_text().split('=',1)[1]) if archive.exists() else {}
+    def submissions(item):
+        cik,(name,_,_)=item
+        try:return list(report_jobs(cik,name,agent))
+        except (OSError,ValueError,KeyError):return None
+    with ThreadPoolExecutor(5) as pool:
+        for docs in pool.map(submissions,companies.items()):
+            if docs is None:errors+=1;continue
+            for j in docs:
+                if j['kind']=='event':events[j['path']]=j['day']
+                else:batch.append(j)
+    archive.write_text('const disclosures='+json.dumps(events,separators=(',',':')).replace('<','\\u003c')+'\n')
+    print('Coverage',len(companies),'Item 2.01 filings',len(events),flush=True)
+    for path,day in events.items():
+        batch.append(dict(day=day,issuer=companies[int(path.split('/')[0])][0],form='8-K',kind='event',path=path))
+    # Match the latest report first, then backfill other years. Interleave event evidence.
+    today=dt.datetime.now(ZoneInfo('America/New_York')).date()
+    pairs=set()
+    groups={}
     for j in batch:
-        if j['path'] in cache:continue
-        if time.monotonic()-start>475:break
-        try:cache[j['path']]=process(j,agent)
-        except (OSError,ValueError,TimeoutError) as err:
-            errors+=1
-            if errors<6:print(j['issuer'],type(err).__name__)
+        if j['kind']=='report':groups.setdefault(j['issuer'],[]).append(j)
+    for group in groups.values():
+        latest=max(group,key=lambda j:j['day'])
+        days=lambda j:(dt.date.fromisoformat(latest['day'])-dt.date.fromisoformat(j['day'])).days
+        prior=min((j for j in group if j['form']==latest['form']),key=lambda j:abs(days(j)-365))
+        if abs(days(prior)-365)<=35:pairs.update([prior['path'],latest['path']])
+    def order(j):
+        age=(today-dt.date.fromisoformat(j['day'])).days
+        if j['kind']=='reviewed' or (j['kind']=='inbox' and age<10):return -1,age
+        if j['path'] in pairs:return 0,j['issuer']
+        if j['kind']=='event':return 1,age
+        return 2,age
+    pending={j['path']:j for j in batch if j['path'] not in cache}
+    def read(j):
+        if time.monotonic()-start>(670 if os.getenv('GITHUB_EVENT_NAME')!='push' else 310):return None
+        try:return process(j,agent)
+        except (OSError,ValueError,TimeoutError):return False
+    with ThreadPoolExecutor(5) as pool:
+        for result in pool.map(read,sorted(pending.values(),key=order)):
+            if result is False:errors+=1
+            elif result:cache[result['path']]=result
     if not cache:raise RuntimeError('No usable documents')
-    data=dict(scanned=dt.datetime.now(ZoneInfo('America/New_York')).date().isoformat(),
-              errors=errors,remaining=sum(j['path'] not in cache for j in batch),docs=list(cache.values()))
+    data=dict(scanned=today.isoformat(),errors=errors,
+              remaining=sum(path not in cache for path in pending),docs=list(cache.values()))
     print('Analyzed',Counter(d['kind'] for d in cache.values()),'unread',data['remaining'],'errors',errors)
     tmp=OUT.with_suffix('.tmp')
     tmp.write_text('const research='+json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('<','\\u003c')+'\n')

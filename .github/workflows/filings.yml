@@ -13,7 +13,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 25
     permissions:
       contents: write
       pages: read
@@ -29,7 +29,7 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
-          if [ "${{ github.event_name }}" != push ] || [ ! -s site/research.js ]; then
+          if [ "${{ github.event_name }}" != push ] || [ ! -s site/coverage.js ]; then
             python3 analyze.py
           fi
       - run: node test_intelligence.cjs && node test_ui.cjs
@@ -37,7 +37,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/filings.js site/research.js
+          git add site/filings.js site/research.js site/coverage.js site/events.js
           git diff --cached --quiet || (git commit -m 'Refresh SEC filing inbox' && git push)
       - name: Keep each page and its data on the same release
         run: |

@@ -13,3 +13,11 @@ class TestNLP(unittest.TestCase):
     def test_jobs(self):
         self.assertEqual(sum(j['kind']=='reviewed' for j in jobs()),19)
         for j in jobs():self.assertFalse(j['form'].endswith('/A'))
+    def test_archive(self):
+        from analyze import submission_rows
+        from universe import resolve
+        sample=dict(form=['8-K','8-K','8-K'],items=['1.01, 2.01','1.01','12.01'],filingDate=['2025-11-01']*3,accessionNumber=['0000000001-25-000010']*3)
+        rows=list(submission_rows(1,'Example',sample))
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]['path'],'1/000000000125000010/0000000001-25-000010.txt')
+        self.assertEqual(resolve({'1':dict(ticker='AMD',title='Example',cik_str=1)},{1:'AMD'})[1],['AMD',1,'AMD'])
