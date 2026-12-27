@@ -21,9 +21,9 @@ class Element {
 }
 const store={},fn=n=>store[n]??=new Element(),document={addEventListener(){},getElementById:fn,querySelector:fn,createElement:()=>new Element(),querySelectorAll:()=>[]},Option=Element,matchMedia=()=>({matches:true}),devicePixelRatio=2,cancelAnimationFrame=()=>{},ResizeObserver=class{observe(){resize()}}
 const window={scrollTo(){},addEventListener(){}},location={hash:'',pathname:'/site/index.html',search:''},history={replaceState(a,b,url){if(url.startsWith('#'))location.hash=url;else location.search='?'+url.split('?')[1]}}
-const code=true?['records','filings','delphi'].map(f=>require('fs').readFileSync('site/'+f+'.js','utf8')).join(';'):require('fs').readFileSync('Delphi.html','utf8').split('<script>')[1].split('</script>')[0]
+const code=true?['records','filings','research','intelligence','research-ui','delphi'].map(f=>require('fs').readFileSync('site/'+f+'.js','utf8')).join(';'):require('fs').readFileSync('Delphi.html','utf8').split('<script>')[1].split('</script>')[0]
 eval(code+`
-assert(real);assert.equal(rows[7].list.length,3);assert.equal(rows[7].total,12100)
+assert(real);day=end;update();assert(researchView().includes('Historical replay'));assert(model().byPath.size);assert.equal(rows[7].list.length,3);assert.equal(rows[7].total,12100)
 assert.equal(classified.length,inbox.records.length)
 assert.equal(classified.filter(r=>r.target==='Lumentum').length,4)
 assert.equal(actual.filter(t=>t.n.endsWith(' / Lumentum')).length,1)
@@ -31,6 +31,8 @@ assert.equal(classify(['2026-12-01','S-4/A','New','123/123/file']).stage,'amendm
 assert.equal(classify(['2026-12-01','S-1','New','123/123/file']).stage,'offering')
 assert.equal(classify(['2026-12-01','8-K','New','123/123/file']).stage,'report')
 follow(url('transactions',7,7));assert(id('ledger').innerHTML.includes('2 of 3 priced'));assert(id('ledger').innerHTML.includes('$6.05B'))
+id('scan').value='cue';id('scan').onchange();assert(id('docs').innerHTML.includes(classified.filter(r=>r.doc?.cue).length+' matches'));id('scan').value=''
+assert(!analysisText({hits:{1:3},terms:{1:'<script>'},day:'2025-01-01'}).includes('<script>'))
 id('stage').onchange({target:{}});id('stage').value='linked';id('stage').onchange();assert(id('docs').innerHTML.includes('Lumentum'));id('stage').value=''
 day=(Date.UTC(2025,11,31)-start)/DAY;select(4);update()
 assert.equal(rows[4].total,57000);assert.equal(rows[4].list.length,2);assert.equal(actual.length,19)

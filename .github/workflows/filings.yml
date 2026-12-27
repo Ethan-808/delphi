@@ -28,8 +28,11 @@ jobs:
       - name: Analyze public SEC documents and backfill the issuer panel
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-        run: python3 analyze.py
-      - run: node test_ui.cjs
+        run: |
+          if [ "${{ github.event_name }}" != push ] || [ ! -s site/research.js ]; then
+            python3 analyze.py
+          fi
+      - run: node test_intelligence.cjs && node test_ui.cjs
       - name: Retain the last successful snapshot
         run: |
           git config user.name "github-actions[bot]"

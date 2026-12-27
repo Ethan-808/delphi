@@ -19,3 +19,11 @@ For GitHub Actions, preserve the hidden .github directory at the repository root
 Open each filing and check whether it describes a new definitive agreement. Compare the parties, agreement date and terms against existing entries. Combine duplicate announcements and subsequent amendments under the same event. Do not add a closing as a second deal. Review the consideration basis, sector and evidence. Use null for unverified aggregate prices. Record any known per-share terms in the basis field. Add explicit accession links to crosswalk for supporting documents. The reviewed timeline runs through December 26, 2026. Expand the date limits and test the comparison windows before adding later announcements. Only curated entries should be added to records.js. Do not copy untrusted filing HTML into the static site.
 
 The JavaScript tests in test_ui.cjs use mocked DOM and WebGL interfaces. Run MULTI=1 node test_ui.cjs from the project root. These tests do not verify the GPU output or visual layout.
+
+## Filing research
+
+Run python3 analyze.py after collection with SEC_USER_AGENT set in the environment. It creates site/research.js, keyed by filing path. Scheduled and manual builds resume incomplete downloads. Rule changes require rebuilding the cache. The snapshot retains counts, short excerpts and source identifiers. Keep the contact in the Actions secret.
+
+Signals compares paired reports as of the selected filing date. Read site/intelligence.js for the exact sign test, multiple testing adjustment, concept similarity and historical replay. Inspect individual sources before interpreting changes. The retrospective watchlist and selected transactions are unsuitable for measuring predictive accuracy. Agreement cues never create deals automatically.
+
+Run python3 -m unittest test_collect test_analyze, node test_intelligence.cjs and node test_ui.cjs with both generated snapshots present.
