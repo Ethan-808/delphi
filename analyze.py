@@ -144,6 +144,10 @@ def main():
         return
     companies=universe.load(agent,request,PANEL)
     batch=list(jobs());errors=0
+    proxyfile=ROOT/'proxies.js'
+    if proxyfile.exists():
+        for day,form,name,path in json.loads(proxyfile.read_text().split('=',1)[1])['records']:
+            batch.append(dict(day=day,form=form,issuer=name,kind='proxy',path=path.replace('-index.html','.txt')))
     archive=ROOT/'events.js'
     events=json.loads(archive.read_text().split('=',1)[1]) if archive.exists() else {}
     def submissions(item):

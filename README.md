@@ -31,3 +31,5 @@ Run python3 -m unittest test_collect test_analyze, node test_intelligence.cjs an
 ## Expanded coverage
 
 The fixed ticker list in universe.py resolves once to SEC identifiers in site/coverage.js. The automatic daily job indexes Item 2.01 filings from each issuer’s recent SEC submissions in site/events.js and incrementally extracts text into site/research.js. The archive is separate from reviewed announcements. Recent comparable report pairs are prioritized during backfill. All four data files and the reviewed records are public. Never put credentials or investor notes in them.
+
+site/proxies.js contains a separate historical DEFM14A index across all industries from 2020. Run python3 proxies.py before analyze.py for a new local build. The coverage mapping is pinned to CIKs so ticker changes require manual review. The filing archive counts accessions, including multiple filings for a single transaction. Text coverage grows incrementally as processing time permits.

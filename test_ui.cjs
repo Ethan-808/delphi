@@ -21,9 +21,12 @@ class Element {
 }
 const store={},fn=n=>store[n]??=new Element(),document={addEventListener(){},getElementById:fn,querySelector:fn,createElement:()=>new Element(),querySelectorAll:()=>[]},Option=Element,matchMedia=()=>({matches:true}),devicePixelRatio=2,cancelAnimationFrame=()=>{},ResizeObserver=class{observe(){resize()}}
 const window={scrollTo(){},addEventListener(){}},location={hash:'',pathname:'/site/index.html',search:''},history={replaceState(a,b,url){if(url.startsWith('#'))location.hash=url;else location.search='?'+url.split('?')[1]}}
-const code=true?['records','filings','coverage','events','research','intelligence','research-ui','delphi'].map(f=>require('fs').readFileSync('site/'+f+'.js','utf8')).join(';'):require('fs').readFileSync('Delphi.html','utf8').split('<script>')[1].split('</script>')[0]
+const code=true?['records','filings','coverage','proxy-tags','proxies','events','research','intelligence','research-ui','delphi'].map(f=>require('fs').readFileSync('site/'+f+'.js','utf8')).join(';'):require('fs').readFileSync('Delphi.html','utf8').split('<script>')[1].split('</script>')[0]
 eval(code+`
 assert(real);assert(Object.keys(universe).length>=200);const results=archiveRows('2030-01-01');assert(results.length>0);assert.equal(results.length,Object.keys(disclosures).length);assert.equal(archiveRows('2022-12-31').length,0);assert(archiveRows('2030-01-01','',results[0].cik).some(r=>r.path===results[0].path));day=end;update();assert(researchView().includes('Historical replay'));assert(model().byPath.size);assert.equal(rows[7].list.length,3);assert.equal(rows[7].total,12100)
+assert.equal(archiveRows('2099-01-01','','','','proxy').length,proxies.records.length)
+assert(archiveRows('2019-12-31','','','','proxy').length===0)
+assert(archiveRows('2026-12-26','9','Infinera','','proxy').length>0)
 assert.equal(classified.length,inbox.records.length)
 assert.equal(classified.filter(r=>r.target==='Lumentum').length,4)
 assert.equal(actual.filter(t=>t.n.endsWith(' / Lumentum')).length,1)

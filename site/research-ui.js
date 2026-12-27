@@ -57,17 +57,22 @@ function analysisText(d){
 function researchGuide(guide){
  return guide('05','Reading SEC text','<p>Delphi counts phrases grouped by technology, such as silicon photonics and optical interconnects. Each filing shows the most frequent phrase in each of its three leading themes and that theme’s total count. These clues can describe a customer, risk or competitor. Issuer tags and reviewed deal sectors stay separate.</p><p>Agreement wording triggers an excerpt and a search for nearby dollar amounts. Check the source for price, units and conditions. Partial documents can miss terms. Amendments stay in the inbox without a new text scan. Related announcements share at least two themes and exceed 0.2 cosine similarity using log counts and inverse document frequency across reviewed announcements through that date.</p>')+
  guide('06','Technology momentum','<p>For each tracked issuer, take the latest complete annual or quarterly report filed in the trailing 150 days. Match the closest same form filed 365 ± 35 days earlier. Compare theme hits per 10,000 words and average across paired issuers equally. The source list gives each period’s leading phrase.</p><p>A two-sided exact sign test counts increases and decreases, ignoring ties. Multiply p by 12 for the themes tested and cap at 1. Shared industry shocks can violate independence. The flag is exploratory.</p>')+
- guide('07','Historical replay','<p>At quarter end, require eight matched issuers. Pick up to three sectors with the largest positive changes and at least two issuers up. Compare with an equal number of active sectors ranked by trailing 365-day reviewed deal count. Ties use sector order. Count reviewed announcements in those sectors in the next completed quarter.</p><p>The issuer list, vocabulary and deals were selected retrospectively. Sparse coverage and selection bias limit this exercise. No forecast accuracy can be inferred.</p>')+guide('08','Filing archive','<p>The technology watchlist maps selected tickers to SEC identifiers. Sector tags describe a primary business chosen for research. Conglomerates can operate in multiple markets. The archive captures Item 2.01 from recent SEC submissions since 2023. Older filings can fall outside the available history. The watchlist includes foreign issuers that may report on other forms.</p><p>Each accession appears once. Acquisitions and dispositions can include sales or several assets. The archive uses filing dates and is separate from the announcement sample and replay. Announced deals count even if they later fall through. Check the latest filings for closing status.</p>')
+ guide('07','Historical replay','<p>At quarter end, require eight matched issuers. Pick up to three sectors with the largest positive changes and at least two issuers up. Compare with an equal number of active sectors ranked by trailing 365-day reviewed deal count. Ties use sector order. Count reviewed announcements in those sectors in the next completed quarter.</p><p>The issuer list, vocabulary and deals were selected retrospectively. Sparse coverage and selection bias limit this exercise. No forecast accuracy can be inferred.</p>')+guide('08','Filing archive','<p>The technology watchlist maps selected tickers to SEC identifiers. Sector tags describe a primary business chosen for research. Conglomerates can operate in multiple markets. The proxy search includes DEFM14A filings across all industries from quarterly indexes beginning in 2020, including delisted companies. Only selected historical filers have a sector assignment. The 8-K archive captures Item 2.01 from recent SEC submissions since 2023. Older filings can fall outside the available history. The watchlist includes foreign issuers that may report on other forms.</p><p>Each accession appears once. Acquisitions and dispositions can include sales or several assets. The archive uses filing dates and is separate from the announcement sample and replay. Announced deals count even if they later fall through. Check the latest filings for closing status.</p>')
 }
 
 // Item 2.01 is an issuer disclosure. Keep it out of reviewed deal counts and values.
-function archiveRows(through,sector='',query='',evidence=''){
+function archiveRows(through,sector='',query='',evidence='',mode=''){
  const list=[]
- for(const [path,when] of Object.entries(disclosures)){
+ const proxy=mode==='proxy'
+ const entries=proxy?proxies.records.map(([day,,name,path])=>[path.replace(/-index\.html?$/,'.txt'),day,name]):Object.entries(disclosures)
+ for(const [path,when,reportedName] of entries){
   if(when>through)continue
   const cik=path.split('/')[0],entry=universe[cik]
-  if(!entry)continue
-  const [name,i,symbol]=entry,doc=model()?.byPath.get(path)
+  const [issuer,tag,symbol]=entry||['',-1,'']
+  const name=reportedName||issuer
+  const doc=model()?.byPath.get(path)
+  const i=proxyTags[cik]?.[0]??(tag<0?coverage.findIndex(ids=>ids.includes(+cik)):tag)
+  if(i<0&&evidence==='known')continue
   if(sector!==''&&i!==Number(sector))continue
   if(!(name+' '+symbol+' '+cik).toLowerCase().includes(query.toLowerCase().trim()))continue
   if(evidence==='cue'&&!doc?.cue||evidence==='read'&&!doc)continue
@@ -76,21 +81,24 @@ function archiveRows(through,sector='',query='',evidence=''){
  return list.sort((a,b)=>b.when.localeCompare(a.when)||a.name.localeCompare(b.name))
 }
 function archivePanel(){
- const total=archiveRows(iso(day))
- id('archive').innerHTML='<details class="replay"><summary>Acquisitions and dispositions · '+total.length+' filings</summary><p>Form 8-K · Item 2.01 from 2023 through '+iso(day)+'. These filings may include sales, multiple assets or both parties to a transaction. Sectors refer to filers. Only the as-of date applies here.</p><div class="filters"><input type="search" id="companyLookup" placeholder="Company, ticker or CIK" aria-label="Company, ticker or CIK"><select id="groupLookup" aria-label="Filer sector"><option value="">All filer sectors</option>'+sectors.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'<option value="-1">Other</option></select><select id="eventEvidence" aria-label="Evidence"><option value="">All disclosures</option><option value="read">Text available</option><option value="cue">Agreement language</option></select><button class="box" id="archiveExport">Export filings ↓</button></div><div id="archiveList"></div></details>'
+ const total=archiveRows(iso(day)),mergers=archiveRows(iso(day),'','','','proxy')
+ id('archive').innerHTML='<details class="replay"><summary>Filing archive · '+total.length+' acquisition or disposition filings · '+mergers.length+' merger proxies</summary><div class="filters"><select id="archiveMode" aria-label="Archive source"><option value="">8-K · Acquisitions and dispositions</option><option value="proxy">DEFM14A · Merger proxies</option></select><select id="archiveYear" aria-label="Filing year"><option value="">All filing years</option>'+Array.from({length:Number(iso(day).slice(0,4))-2019},(_,i)=>'<option>'+(Number(iso(day).slice(0,4))-i)+'</option>').join('')+'</select></div><p class="note" id="archiveHint"></p><div class="filters"><input type="search" id="companyLookup" placeholder="Company, ticker or CIK" aria-label="Company, ticker or CIK"><select id="groupLookup" aria-label="Filer sector"><option value="">All filer sectors</option>'+sectors.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'<option value="-1">Unclassified</option></select><select id="eventEvidence" aria-label="Evidence"><option value="">All disclosures</option><option value="known">Sector assigned</option><option value="read">Text available</option><option value="cue">Agreement language</option></select><button class="box" id="archiveExport">Export filings ↓</button></div><div id="archiveList"></div></details>'
  let limit=20
  function draw(){
-  const rows=archiveRows(iso(day),id('groupLookup').value,id('companyLookup').value,id('eventEvidence').value)
+  const mode=id('archiveMode').value,year=id('archiveYear').value
+  id('archiveHint').textContent=(mode==='proxy'?'All industries since 2020 · '+proxies.quarters.length+' of '+proxies.expected+' quarterly indexes collected. A proxy may concern a proposal that never closed.':'Watchlist since 2023 · Item 2.01 can include asset sales or both parties to one transaction.')+' Through '+iso(day)+'. Sectors describe filers. The archive stays separate from reviewed deals.'
+  const rows=archiveRows(iso(day),id('groupLookup').value,id('companyLookup').value,id('eventEvidence').value,mode).filter(r=>!year||r.when.startsWith(year))
   const unique=new Set(rows.map(r=>r.cik)).size
-  id('archiveList').innerHTML='<div class="summary">'+stat('Filings',rows.length,'Unique accessions')+stat('Companies',unique,'Distinct filers')+stat('Text available',rows.filter(r=>r.doc).length,'Includes partial scans')+'</div><div class="sheet"><table class="left"><thead><tr><th>Filed</th><th>Company</th><th>Filer sector</th><th>Source</th></tr></thead><tbody>'+rows.slice(0,limit).map(r=>'<tr><td>'+r.when+'</td><td class="issuerCell">'+safe(r.name)+'<small>'+safe(r.symbol)+' · CIK '+r.cik+'</small>'+(r.doc?'<details class="scan"><summary>Inspect text</summary>'+analysisText(r.doc)+'</details>':'')+'</td><td>'+(r.i<0?'Other':topicName(r.i))+'</td><td>'+filing(r.path.replace(/\.txt$/,'-index.html'))+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length>limit?'<button class="box" id="loadEvents">Show more</button>':rows.length?'':'<p>No matching filings.</p>')
+  id('archiveList').innerHTML='<div class="summary">'+stat('Filings',rows.length,'Unique accessions')+stat('Companies',unique,'Distinct filers')+stat('Text available',rows.filter(r=>r.doc).length,'Includes partial scans')+'</div><div class="sheet"><table class="left"><thead><tr><th>Filed</th><th>Company</th><th>Filer sector</th><th>Source</th></tr></thead><tbody>'+rows.slice(0,limit).map(r=>'<tr><td>'+r.when+'</td><td class="issuerCell">'+safe(r.name)+'<small>'+safe(r.symbol)+' · CIK '+r.cik+'</small>'+(r.doc?'<details class="scan"><summary>Inspect text</summary>'+analysisText(r.doc)+'</details>':'')+'</td><td>'+(r.i<0?'Unclassified':topicName(r.i))+'</td><td>'+filing(r.path.replace(/\.txt$/,'-index.html'))+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length>limit?'<button class="box" id="loadEvents">Show more</button>':rows.length?'':'<p>No matching filings.</p>')
   if(rows.length>limit)id('loadEvents').onclick=()=>{limit+=20;draw()}
   id('archiveExport').disabled=!rows.length
   id('archiveExport').onclick=()=>{
    const quote=v=>'"'+String(v).replace(/^([ =+@-])/,"'$1").replaceAll('"','""')+'"'
-   const csv=['Filed,Ticker,Filer,CIK,Issuer_sector,Source',...rows.map(r=>[r.when,r.symbol,r.name,r.cik,r.i<0?'Other':topicName(r.i),secBase+r.path.replace(/\.txt$/,'-index.html')].map(quote).join(','))].join('\r\n')
-   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Delphi-filings-'+iso(day)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+   const csv=['Filed,Ticker,Filer,CIK,Issuer_sector,Source',...rows.map(r=>[r.when,r.symbol,r.name,r.cik,r.i<0?'Unclassified':topicName(r.i),secBase+r.path.replace(/\.txt$/,'-index.html')].map(quote).join(','))].join('\r\n')
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Delphi-'+(mode||'8K')+'-'+iso(day)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
  }
- id('companyLookup').oninput=id('groupLookup').onchange=id('eventEvidence').onchange=()=>{limit=20;draw()}
+ id('archiveMode').onchange=()=>{for(const key of ['archiveYear','companyLookup','groupLookup','eventEvidence'])id(key).value='';limit=20;draw()}
+ id('archiveYear').onchange=id('companyLookup').oninput=id('groupLookup').onchange=id('eventEvidence').onchange=()=>{limit=20;draw()}
  draw()
 }
